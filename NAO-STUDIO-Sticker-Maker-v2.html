@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f4">
+  <title>NAO STUDIO Sticker Maker</title>
+  <style>
+:root{color-scheme:light;--ink:#222820;--muted:#62695e;--line:#e2e6db;--paper:#fff;--bg:#f8f9f4;--green:#dff4c3;--dark:#293d25;font-family:"Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid #437139;outline-offset:3px}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top-inner{max-width:1320px;margin:auto;height:73px;display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+.brand{display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none;line-height:1.1}
+.brand strong{display:block;font-size:15px;letter-spacing:.1em}
+.brand small{font-size:11px;color:var(--muted)}
+.brand-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--green);color:#344b29;font-size:23px}
+.help,.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:10px 14px;font-size:13px;font-weight:700}
+.help span{display:inline-grid;place-items:center;border:1px solid #89947f;border-radius:50%;width:17px;height:17px;margin-right:5px;font-size:11px}
+main{max-width:1320px;margin:auto;padding:0 40px}
+.intro{padding:47px 0 34px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;background:#edf2e6;border-radius:30px;color:#40563a;font-size:11px;font-weight:700;letter-spacing:.055em}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:#6a9650}
+h1{font-family:system-ui,sans-serif;font-size:clamp(35px,5vw,66px);letter-spacing:-.065em;line-height:1.04;margin:15px 0 13px;font-weight:850}
+h1 em{color:#47663d;font-style:normal;font-weight:650}
+.intro p{font-size:14px;color:var(--muted);line-height:1.9;margin:0}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:17px;background:var(--paper);box-shadow:0 3px 6px #263d1905}
+.sidebar{display:grid;gap:14px}
+.upload-panel,.settings{padding:19px}
+h2{display:flex;align-items:center;gap:9px;font-size:17px;margin:0;font-weight:800}
+.step{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#edf3e7;color:#44623a;font:750 13px system-ui}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 13px;line-height:1.65}
+.drop{position:relative;display:grid;justify-items:center;gap:5px;border:1px dashed #aab99e;background:#f7faf2;border-radius:12px;padding:18px 6px;cursor:pointer;text-align:center;color:#405637;font-size:11px}
+.drop:focus-within,.drop.dragover{outline:2px solid #5b824c;outline-offset:2px;background:#edf8e3}
+.drop input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}
+.drop strong{font-size:14px;color:var(--ink)}
+.drop small{color:var(--muted);margin-top:3px}
+.upload-icon{width:35px;height:35px;display:grid;place-items:center;background:#e8f2df;border-radius:10px;margin-bottom:3px}
+svg{width:19px;height:19px}
+.source-info{margin-top:12px;display:flex;align-items:center;gap:9px;min-width:0}
+.source-info canvas{width:39px;height:33px;object-fit:contain;background:#f4f5f1;border:1px solid var(--line);border-radius:5px}
+.source-info div{min-width:0}
+.source-info strong,.source-info small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:11px}
+.source-info small{color:var(--muted)}
+.text-button{border:0;background:transparent;color:#426838;padding:10px 0 0;font-size:12px;font-weight:750}
+.text-button span{margin-left:4px}
+.fields,.crop-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.fields label,.crop-fields label,.cover-card label{display:grid;gap:6px;font-weight:700;font-size:12px}
+input[type=number],select{width:100%;min-width:0;color:var(--ink);background:#fafbf8;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px}
+.range-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:750;margin-top:11px}
+output{border-radius:6px;background:#eef3e9;padding:3px 7px;color:#415b37;font-size:11px}
+input[type=range]{width:100%;margin:6px 0 0;accent-color:#61834e;min-height:25px}
+.settings .secondary{width:100%;margin-top:12px}
+.note{margin-bottom:0;font-size:11px}
+.privacy{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:11px;padding:0 4px}
+.privacy span{color:#527349;font-size:17px}
+.workspace{padding:20px;min-height:460px}
+.workspace-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.workspace-head .hint{margin-bottom:12px}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #c4dfa9;background:var(--green);border-radius:9px;color:#293e24;padding:10px 13px;font-weight:800;font-size:13px;white-space:nowrap;min-height:42px}
+.primary:hover:not(:disabled){background:#d1edaf}
+.secondary:hover:not(:disabled),.help:hover{background:#f3f6ef}
+.tabs{display:flex;gap:17px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;font-weight:750;padding:11px 3px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:#35582b;border-bottom-color:#6f985a}
+.tabs span{margin-left:3px;font-size:10px;color:#48623d;background:#edf3e7;padding:3px 7px;border-radius:20px}
+.status{font-size:12px;color:var(--muted);margin:12px 0;min-height:18px}
+.status.error{color:#9b3d28}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.tile{display:grid;gap:0;overflow:hidden;text-align:left;width:100%;min-width:0;padding:0;background:#fff;border:1px solid #e0e5da;border-radius:10px;color:var(--ink)}
+.tile:hover{border-color:#85a678}
+.checker,.tile-art,.edit-preview,.cover-art{background-color:#f9faf7;background-image:conic-gradient(#edf0e9 25%,transparent 0 50%,#edf0e9 0 75%,transparent 0);background-size:16px 16px}
+.tile-art{display:grid;place-items:center;aspect-ratio:1.18;padding:5px}
+.tile img,.cover-art img,.edit-preview img{display:block;max-width:100%;max-height:100%;object-fit:contain;min-width:0;min-height:0}
+.tile img{width:100%;height:100%}
+.tile-label{display:flex;justify-content:space-between;gap:3px;padding:7px 8px;font:700 11px system-ui;border-top:1px solid #e6eadf}
+.tile-label span:last-child{color:#5d7055}
+.covers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.cover-card{display:grid;gap:10px;border:1px solid var(--line);padding:12px;border-radius:10px}
+.cover-card h3{margin:0;font-size:14px}
+.cover-art{display:grid;place-items:center;height:145px;overflow:hidden}
+.cover-card small{color:var(--muted)}
+footer{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding:27px 0;color:var(--muted);font-size:11px}
+footer a{color:#47663d}
+dialog{padding:18px;border:1px solid var(--line);border-radius:16px;color:var(--ink);width:min(700px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
+#guide{max-width:480px}
+dialog::backdrop{background:#20291b75}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.close{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:21px;width:37px;height:37px}
+#guide li{margin-bottom:10px;font-size:14px;line-height:1.6}
+.edit-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:10px;align-items:start}
+#crop-canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;touch-action:none;cursor:crosshair}
+.edit-preview{height:125px;display:grid;place-items:center;overflow:hidden;border-radius:6px}
+.crop-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dialog-actions,.reorder{display:flex;gap:7px;justify-content:space-between}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:860px){main,.top-inner{padding-inline:22px}.layout{grid-template-columns:240px minmax(0,1fr);gap:13px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.workspace,.upload-panel,.settings{padding:14px}}
+@media(max-width:650px){main,.top-inner{padding-inline:14px}.top-inner{height:60px}.intro{padding:27px 0 22px}.layout{grid-template-columns:minmax(0,1fr)}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.privacy{grid-column:1/-1}.upload-panel,.settings{padding:10px}.sidebar h2{font-size:14px;gap:5px}.workspace{min-height:0}.grid{gap:7px}.workspace-head .hint{font-size:11px}.tile-label{padding:6px}.edit-preview{height:80px}}
+@media(max-width:365px){.sidebar{grid-template-columns:1fr}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="#"><span class="brand-icon" aria-hidden="true">✦</span><span><strong>NAO STUDIO</strong><small>Sticker Maker</small></span></a>
+    <button class="help" id="help" type="button"><span aria-hidden="true">?</span> 使い方</button>
+  </div></header>
+  <main>
+    <section class="intro">
+      <span class="eyebrow"><i></i> LINEスタンプ制作ツール</span>
+      <h1>NAO STUDIO <em>Sticker Maker</em></h1>
+      <p>スタンプが並んだ画像を、LINEに申請できるPNGセットに。<br>切り取り・背景透過・ZIP保存まで、ブラウザひとつで。</p>
+    </section>
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="panel upload-panel">
+          <h2><span class="step">1</span> 画像を読み込む</h2>
+          <p class="hint">スタンプが並んだ画像を1枚選んでください。ファイルのプレビューではなくSafariなどのブラウザで開いてください。</p><noscript><p style="color:#a33">この画面ではJavaScriptが無効です。ブラウザで開いてください。</p></noscript>
+          <label id="drop" class="drop">
+            <input id="file" type="file" accept="image/*">
+            <span class="upload-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <strong>画像を選択</strong>
+            <span>またはここにドラッグ＆ドロップ</span>
+            <small>PNG / JPEG / WebP など</small>
+          </label>
+          <div id="source-info" class="source-info" hidden><canvas id="mini"></canvas><div><strong id="filename"></strong><small id="dimensions"></small></div></div>
+          <button id="sample" class="text-button" type="button">サンプル画像で試す <span aria-hidden="true">↗</span></button>
+        </section>
+        <section class="panel settings">
+          <h2><span class="step">2</span> 切り取り設定</h2>
+          <div class="fields">
+            <label>列数<input id="cols" type="number" min="1" max="40" value="8" inputmode="numeric"></label>
+            <label>行数<input id="rows" type="number" min="1" max="40" value="5" inputmode="numeric"></label>
+          </div>
+          <label class="range-label" for="threshold">背景の白判定 <output id="threshold-value">24</output></label>
+          <input id="threshold" type="range" min="0" max="100" value="24">
+          <label class="range-label" for="outline">白い縁取り <output id="outline-value">3 px</output></label>
+          <input id="outline" type="range" min="0" max="10" value="3">
+          <button class="secondary" id="recut" type="button">↻ 自動で切り取る</button>
+          <p class="hint note">列数・行数の変更後は、自動で切り取り直してください。</p>
+        </section>
+        <div class="privacy"><span aria-hidden="true">♧</span> 画像はこの端末内で処理されます。</div>
+      </aside>
+      <section class="panel workspace">
+        <div class="workspace-head">
+          <div><h2><span class="step">3</span> 仕上がりを確認</h2><p class="hint">スタンプをタップすると切り取り範囲を調整できます。</p></div>
+          <button id="zip" class="primary" type="button" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M4 16v4h16v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> ZIPを保存</button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="画像の種類">
+          <button id="sticker-tab" type="button" role="tab" aria-selected="true" aria-controls="sticker-view">スタンプ <span id="count">0 / 40</span></button>
+          <button id="cover-tab" type="button" role="tab" aria-selected="false" aria-controls="cover-view" tabindex="-1">メイン・タブ画像</button>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <div id="sticker-view" role="tabpanel" aria-labelledby="sticker-tab"><div id="grid" class="grid"></div></div>
+        <div id="cover-view" role="tabpanel" aria-labelledby="cover-tab" hidden><div class="covers" id="covers"></div></div>
+      </section>
+    </div>
+    <footer>NAO STUDIO Sticker Maker <span>·</span> <a href="https://creator.line.me/ja/guideline/sticker/" target="_blank" rel="noopener noreferrer">LINEスタンプ制作ガイドライン ↗</a></footer>
+  </main>
+  <dialog id="guide">
+    <div class="dialog-head"><h2>使い方</h2><button class="close" type="button" aria-label="閉じる">×</button></div>
+    <ol><li>スタンプが並んだ画像を読み込みます。40個なら、たとえば8列×5行です。</li><li>列数・行数を確認し、必要に応じて「自動で切り取る」を押します。背景の白さや縁取りの太さを調整できます。</li><li>各スタンプを開き、枠をドラッグするか数値を入力して、文字やイラストが全部入るように調整します。順番も変更できます。</li><li>「メイン・タブ画像」で使うスタンプを選び、「ZIPを保存」を押します。</li><li>LINE Creators Marketでスタンプを新規登録し、画像登録画面でZIPをアップロードします。</li></ol>
+    <p class="hint">iPhone・iPadではSafariで開き、保存したZIPを「ファイル」アプリの「ダウンロード」で確認できます。</p>
+  </dialog>
+  <dialog id="editor">
+    <div class="dialog-head"><h2 id="edit-title"></h2><button class="close" type="button" aria-label="閉じる">×</button></div>
+    <p class="hint">枠の内側をドラッグして移動、四隅をドラッグしてサイズを変更できます。</p>
+    <div class="edit-layout">
+      <canvas id="crop-canvas" aria-label="元画像と切り取り範囲"></canvas>
+      <div class="edit-preview"><img id="edit-image" alt="透過後のプレビュー"></div>
+    </div>
+    <div class="crop-fields" id="crop-fields">
+      <label>左<input data-key="x" type="number" min="0" inputmode="numeric"></label>
+      <label>上<input data-key="y" type="number" min="0" inputmode="numeric"></label>
+      <label>幅<input data-key="w" type="number" min="1" inputmode="numeric"></label>
+      <label>高さ<input data-key="h" type="number" min="1" inputmode="numeric"></label>
+    </div>
+    <div class="dialog-actions">
+      <div class="reorder"><button class="secondary" id="prior" type="button">← 前へ</button><button class="secondary" id="later" type="button">後ろへ →</button></div>
+      <button class="primary" id="apply" type="button">変更を反映</button>
+    </div>
+  </dialog>
+<script>
+(() => {
+function canvas(width, height) {
+  return Object.assign(document.createElement('canvas'), { width, height });
+}
+
+const clamp = (value, minimum, maximum) => Math.min(maximum, Math.max(minimum, value));
+
+function normalize(rect, source) {
+  const x = clamp(Math.round(rect.x), 0, source.width - 1);
+  const y = clamp(Math.round(rect.y), 0, source.height - 1);
+  return {
+    x, y,
+    w: clamp(Math.round(rect.w), 1, source.width - x),
+    h: clamp(Math.round(rect.h), 1, source.height - y)
+  };
+}
+
+function isBackground(pixels, offset, threshold) {
+  return pixels[offset + 3] < 16 ||
+    Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]) >= 255 - threshold;
+}
+
+function hasTransparentPerimeter(pixels, width, height) {
+  let transparent = 0;
+  let total = 0;
+  function check(index) {
+    total++;
+    if (pixels[index * 4 + 3] < 16) transparent++;
+  }
+  for (let x = 0; x < width; x++) {
+    check(x);
+    check((height - 1) * width + x);
+  }
+  for (let y = 1; y < height - 1; y++) {
+    check(y * width);
+    check(y * width + width - 1);
+  }
+  return transparent / total >= 0.75;
+}
+
+function bands(profile) {
+  const groups = [];
+  let start = -1;
+  for (let i = 0; i <= profile.length; i++) {
+    if (i < profile.length && profile[i]) {
+      if (start === -1) start = i;
+    } else if (start !== -1) {
+      groups.push([start, i]);
+      start = -1;
+    }
+  }
+  return groups;
+}
+
+function cuts(profile, count) {
+  const groups = bands(profile);
+  if (groups.length === count) {
+    return [0, ...groups.slice(1).map(([start], i) => Math.round((groups[i][1] + start) / 2)), profile.length];
+  }
+  const result = [0];
+  const interval = profile.length / count;
+  for (let i = 1; i < count; i++) {
+    const target = Math.round(i * interval);
+    const radius = Math.floor(interval * 0.28);
+    let best = target;
+    let score = Infinity;
+    for (let x = Math.max(result[result.length - 1] + 1, target - radius); x <= Math.min(profile.length - 1, target + radius); x++) {
+      const cost = (profile[x - 1] + profile[x]) * 12 + Math.abs(x - target);
+      if (cost < score) {
+        best = x;
+        score = cost;
+      }
+    }
+    result.push(best);
+  }
+  return [...result, profile.length];
+}
+
+function detect(source, columns, rows, threshold, infer) {
+  const { width, height } = source;
+  const pixels = source.getContext('2d').getImageData(0, 0, width, height).data;
+  const cutoff = hasTransparentPerimeter(pixels, width, height) ? -1 : threshold;
+  const horizontal = new Uint32Array(width);
+  const vertical = new Uint32Array(height);
+  for (let y = 0, offset = 0; y < height; y++) {
+    for (let x = 0; x < width; x++, offset += 4) {
+      if (isBackground(pixels, offset, cutoff)) continue;
+      horizontal[x]++;
+      vertical[y]++;
+    }
+  }
+  if (infer) {
+    const inferredColumns = bands(horizontal).length;
+    const inferredRows = bands(vertical).length;
+    if (inferredColumns * inferredRows === 40) {
+      columns = inferredColumns;
+      rows = inferredRows;
+    }
+  }
+  const xs = cuts(horizontal, columns);
+  const ys = cuts(vertical, rows);
+  const rectangles = [];
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      rectangles.push({ x: xs[column], y: ys[row], w: xs[column + 1] - xs[column], h: ys[row + 1] - ys[row] });
+    }
+  }
+  return { columns, rows, rectangles };
+}
+
+function extract(source, rect, threshold) {
+  const { x, y, w, h } = rect;
+  const data = source.getContext('2d').getImageData(x, y, w, h);
+  const pixels = data.data;
+  if (hasTransparentPerimeter(pixels, w, h)) threshold = -1;
+  const queue = new Int32Array(w * h);
+  let head = 0;
+  let tail = 0;
+  const visited = new Uint8Array(w * h);
+  function enqueue(index) {
+    if (visited[index] || !isBackground(pixels, index * 4, threshold)) return;
+    visited[index] = 1;
+    queue[tail++] = index;
+  }
+  for (let column = 0; column < w; column++) {
+    enqueue(column);
+    enqueue((h - 1) * w + column);
+  }
+  for (let row = 0; row < h; row++) {
+    enqueue(row * w);
+    enqueue(row * w + w - 1);
+  }
+  let hasWhiteBackground = false;
+  while (head < tail) {
+    const index = queue[head++];
+    const offset = index * 4 + 3;
+    if (pixels[offset] >= 16) hasWhiteBackground = true;
+    pixels[offset] = 0;
+    const column = index % w;
+    if (column > 0) enqueue(index - 1);
+    if (column < w - 1) enqueue(index + 1);
+    if (index >= w) enqueue(index - w);
+    if (index < w * (h - 1)) enqueue(index + w);
+  }
+  let left = w, top = h, right = -1, bottom = -1;
+  for (let row = 0, offset = 3; row < h; row++) {
+    for (let column = 0; column < w; column++, offset += 4) {
+      if (!pixels[offset]) continue;
+      left = Math.min(left, column);
+      right = Math.max(right, column);
+      top = Math.min(top, row);
+      bottom = Math.max(bottom, row);
+    }
+  }
+  if (right < 0) return { image: null, hasWhiteBackground };
+  const image = canvas(right - left + 1, bottom - top + 1);
+  image.getContext('2d').putImageData(data, -left, -top, left, top, image.width, image.height);
+  return { image, hasWhiteBackground };
+}
+
+function fit(extracted, width, height, margin, outline) {
+  const result = canvas(width, height);
+  if (!extracted.image) return result;
+  const context = result.getContext('2d');
+  const border = extracted.hasWhiteBackground ? outline : 0;
+  const available = margin + border;
+  const { image } = extracted;
+  const scale = Math.min((width - available * 2) / image.width, (height - available * 2) / image.height);
+  const drawWidth = Math.max(1, Math.round(image.width * scale));
+  const drawHeight = Math.max(1, Math.round(image.height * scale));
+  const x = Math.floor((width - drawWidth) / 2);
+  const y = Math.floor((height - drawHeight) / 2);
+  context.imageSmoothingQuality = 'high';
+  if (border) {
+    const mask = canvas(drawWidth, drawHeight);
+    const maskContext = mask.getContext('2d');
+    maskContext.imageSmoothingQuality = 'high';
+    maskContext.drawImage(image, 0, 0, drawWidth, drawHeight);
+    maskContext.globalCompositeOperation = 'source-in';
+    maskContext.fillStyle = '#fff';
+    maskContext.fillRect(0, 0, drawWidth, drawHeight);
+    for (let step = 0; step < 24; step++) {
+      const angle = step * Math.PI / 12;
+      context.drawImage(mask, x + Math.round(Math.cos(angle) * border), y + Math.round(Math.sin(angle) * border));
+    }
+    context.drawImage(mask, x, y);
+  }
+  context.drawImage(image, x, y, drawWidth, drawHeight);
+  return result;
+}
+
+function sampleSheet() {
+  const sheet = canvas(1440, 900);
+  const ctx = sheet.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, sheet.width, sheet.height);
+  const colors = ['#edb875', '#ddd2ef', '#f2aea9', '#b6d9aa', '#b0d9ee', '#f4d57f', '#e2b3d1', '#bddbd1'];
+  const phrases = ['ありがとう', '了解です', 'おはよう', 'おつかれ', 'おやすみ', 'いいね！', 'ごめんね', 'またね', 'こんにちは', '助かります', 'おめでとう', 'やった！', 'はーい', 'よろしく', 'がんばって', '大丈夫', '待ってる', 'いってきます', 'おかえり', 'ただいま', '素敵！', 'ほんと？', 'ぺこり', 'いつでも', 'うれしい', 'また明日', 'のんびり', 'どうぞ', '休憩中', 'わくわく', 'お大事に', '考え中', 'お先に', 'こちらこそ', 'いいかも', 'ひと休み', '応援中', 'まってね', 'やさしいね', 'だいすき'];
+  const ink = '#493b37';
+  function ellipse(x, y, rx, ry, fill, stroke) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+  for (let index = 0; index < 40; index++) {
+    ctx.save();
+    ctx.translate(index % 8 * 180, Math.floor(index / 8) * 180);
+    const color = colors[(index + Math.floor(index / 8) * 3) % colors.length];
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.font = '900 22px "Hiragino Sans", "Noto Sans CJK JP", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ink;
+    ctx.fillText(phrases[index], 90, 33, 152);
+    ctx.translate(90, 102);
+    ctx.rotate((index % 5 - 2) * 0.045);
+    ellipse(0, 41, 32, 21, color, true);
+    ellipse(-23, 47, 13, 7, color, true);
+    ellipse(23, 47, 13, 7, color, true);
+    ctx.beginPath();
+    ctx.moveTo(-44, -8);
+    ctx.quadraticCurveTo(-49, -27, -40, -48);
+    ctx.quadraticCurveTo(-35, -53, -15, -34);
+    ctx.quadraticCurveTo(0, -37, 15, -34);
+    ctx.quadraticCurveTo(35, -53, 40, -48);
+    ctx.quadraticCurveTo(49, -27, 44, -8);
+    ctx.bezierCurveTo(53, 22, 31, 34, 0, 34);
+    ctx.bezierCurveTo(-31, 34, -53, 22, -44, -8);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.stroke();
+    ellipse(-29, 12, 7, 4, '#ee928d');
+    ellipse(29, 12, 7, 4, '#ee928d');
+    if (index % 4 === 0) {
+      for (const x of [-16, 16]) {
+        ctx.beginPath();
+        ctx.arc(x, 4, 6, Math.PI, 2 * Math.PI);
+        ctx.stroke();
+      }
+    } else {
+      ellipse(-16, 2, 3.3, index % 4 + 2, ink);
+      ellipse(16, 2, 3.3, index % 4 + 2, ink);
+    }
+    ctx.beginPath();
+    ctx.moveTo(-7, 11);
+    ctx.quadraticCurveTo(-3, 17, 0, 11);
+    ctx.quadraticCurveTo(3, 17, 7, 11);
+    ctx.stroke();
+    if (index % 3 === 0) {
+      ctx.fillStyle = '#da777c';
+      ctx.font = '24px sans-serif';
+      ctx.fillText('♥', 58, -22);
+    }
+    ctx.restore();
+  }
+  return sheet;
+}
+
+const crcTable = Uint32Array.from({ length: 256 }, (_, index) => {
+  let crc = index;
+  for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  return crc;
+});
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function makeZip(files) {
+  const chunks = [];
+  const directory = [];
+  let offset = 0;
+  let directoryLength = 0;
+  const encoder = new TextEncoder();
+
+  for (const { name, bytes } of files) {
+    const filename = encoder.encode(name);
+    const crc = crc32(bytes);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(12, 33, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, bytes.length, true);
+    local.setUint32(22, bytes.length, true);
+    local.setUint16(26, filename.length, true);
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 20, true);
+    central.setUint16(6, 20, true);
+    central.setUint16(14, 33, true);
+    central.setUint32(16, crc, true);
+    central.setUint32(20, bytes.length, true);
+    central.setUint32(24, bytes.length, true);
+    central.setUint16(28, filename.length, true);
+    central.setUint32(42, offset, true);
+    chunks.push(local.buffer, filename, bytes);
+    directory.push(central.buffer, filename);
+    offset += 30 + filename.length + bytes.length;
+    directoryLength += 46 + filename.length;
+  }
+
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, directoryLength, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...directory, end.buffer], { type: 'application/zip' });
+}
+
+
+const byId = id => document.getElementById(id);
+const fileInput = byId('file');
+const grid = byId('grid');
+const status = byId('status');
+const zipButton = byId('zip');
+const recut = byId('recut');
+const sample = byId('sample');
+const columnField = byId('cols');
+const rowField = byId('rows');
+const thresholdField = byId('threshold');
+const outlineField = byId('outline');
+const editor = byId('editor');
+const cropCanvas = byId('crop-canvas');
+const cropFields = [...byId('crop-fields').querySelectorAll('input')];
+const outputCount = 40;
+const coverSpecs = [
+  { key: 'main', title: 'メイン画像', width: 240, height: 240 },
+  { key: 'tab', title: 'タブ画像', width: 96, height: 74 }
+];
+const frame = () => new Promise(resolve => setTimeout(resolve, 30));
+
+let source;
+let items = [];
+let isSample = false;
+let wasScaled = false;
+let busy = false;
+let exporting = false;
+let editing;
+let draft;
+let viewport;
+let drag;
+let cropPreviewFrame;
+let coverItems = {};
+
+function number(index) {
+  return String(index + 1).padStart(2, '0');
+}
+
+function announce(message, error = false) {
+  status.textContent = message;
+  status.classList.toggle('error', error);
+}
+
+function updateButtons() {
+  recut.disabled = busy || exporting || !source;
+  sample.disabled = busy || exporting;
+  fileInput.disabled = busy || exporting;
+  columnField.disabled = busy || exporting;
+  rowField.disabled = busy || exporting;
+  thresholdField.disabled = busy || exporting;
+  outlineField.disabled = busy || exporting;
+  zipButton.disabled = busy || exporting || items.length !== outputCount || items.some(item => !item.hasImage);
+}
+
+function refreshStatus(message) {
+  const blanks = items.filter(item => !item.hasImage).length;
+  const prefix = isSample ? 'サンプル画像 · ' : '';
+  const resize = wasScaled ? '大きな元画像を縮小して読み込みました。 ' : '';
+  if (items.length !== outputCount) {
+    announce(prefix + resize + '40個セットにするには、列数×行数を40にしてください。', true);
+  } else if (blanks) {
+    announce(prefix + resize + blanks + '個の枠が空です。切り取り範囲を調整してください。', true);
+  } else {
+    announce(prefix + resize + (message || '40個を左上から行ごとに並べました。'));
+  }
+  updateButtons();
+}
+
+function renderCovers() {
+  const container = byId('covers');
+  container.replaceChildren();
+  if (!items.length) return;
+  for (const spec of coverSpecs) {
+    const card = document.createElement('section');
+    card.className = 'cover-card';
+    const heading = document.createElement('h3');
+    heading.textContent = spec.title;
+    const artwork = document.createElement('div');
+    artwork.className = 'cover-art';
+    const img = document.createElement('img');
+    img.alt = spec.title + 'のプレビュー';
+    artwork.append(img);
+    const selectLabel = document.createElement('label');
+    selectLabel.textContent = '使用するスタンプ';
+    const select = document.createElement('select');
+    const size = document.createElement('small');
+    size.textContent = spec.width + ' × ' + spec.height + ' px · ' + spec.key + '.png';
+    const selected = items.includes(coverItems[spec.key]) && coverItems[spec.key].hasImage
+      ? coverItems[spec.key] : items.find(item => item.hasImage);
+    coverItems[spec.key] = selected;
+    function updatePreview() {
+      const item = coverItems[spec.key];
+      img.hidden = !item;
+      if (item) img.src = convert(item.rect, spec).image.toDataURL();
+    }
+    items.forEach((item, index) => {
+      const option = new Option(number(index) + (item.hasImage ? '' : '（空の枠）'), String(index));
+      option.disabled = !item.hasImage;
+      option.selected = selected === item;
+      select.add(option);
+    });
+    select.disabled = !selected;
+    select.addEventListener('change', () => {
+      coverItems[spec.key] = items[Number(select.value)];
+      updatePreview();
+    });
+    selectLabel.append(select);
+    card.append(heading, artwork, selectLabel, size);
+    container.append(card);
+    updatePreview();
+  }
+}
+
+function convert(rect, spec = { width: 370, height: 320 }) {
+  const extracted = extract(source, rect, Number(thresholdField.value));
+  const margin = spec.width === 370 ? 10 : spec.width === 240 ? 10 : 4;
+  return {
+    image: fit(extracted, spec.width, spec.height, margin, Number(outlineField.value)),
+    hasImage: Boolean(extracted.image)
+  };
+}
+
+function updateItem(item) {
+  const { image, hasImage } = convert(item.rect);
+  item.hasImage = hasImage;
+  item.preview = image.toDataURL('image/png');
+  image.width = image.height = 1;
+}
+
+function render() {
+  byId('count').textContent = items.filter(item => item.hasImage).length + ' / ' + outputCount;
+  grid.replaceChildren();
+  items.forEach((item, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tile';
+    button.setAttribute('aria-label', number(index) + '番のスタンプを編集' + (item.hasImage ? '' : '（空の枠）'));
+    const art = document.createElement('span');
+    art.className = 'tile-art';
+    const image = document.createElement('img');
+    image.src = item.preview;
+    image.alt = '';
+    image.loading = index < 12 ? 'eager' : 'lazy';
+    art.append(image);
+    const label = document.createElement('span');
+    label.className = 'tile-label';
+    const sequence = document.createElement('span');
+    sequence.textContent = number(index);
+    const indicator = document.createElement('span');
+    indicator.textContent = item.hasImage ? '↗' : '空';
+    indicator.setAttribute('aria-hidden', 'true');
+    label.append(sequence, indicator);
+    button.append(art, label);
+    button.addEventListener('click', () => {
+      if (!busy && !exporting) openEditor(item);
+    });
+    grid.append(button);
+  });
+  if (!byId('cover-view').hidden) renderCovers();
+}
+
+async function processImage(newSource, name, originalSize, demo = false) {
+  const replacing = Boolean(newSource);
+  const columns = replacing ? 8 : Number(columnField.value);
+  const rows = replacing ? 5 : Number(rowField.value);
+  const target = newSource || source;
+  if (!target || !Number.isInteger(columns) || !Number.isInteger(rows) || columns < 1 || rows < 1 ||
+      columns * rows > 40 || columns > target.width || rows > target.height) {
+    busy = false;
+    updateButtons();
+    announce('列数と行数を正の整数で入力してください。切り取り枠は最大40個です。', true);
+    return;
+  }
+  const previousSource = source;
+  let completed = false;
+  busy = true;
+  updateButtons();
+  announce('スタンプを切り取り中…');
+  try {
+    await frame();
+    const result = detect(target, columns, rows, Number(thresholdField.value), replacing);
+    source = target;
+    const next = result.rectangles.map(rect => {
+      const item = { rect: normalize(rect, source) };
+      updateItem(item);
+      return item;
+    });
+    items = next;
+    coverItems = {};
+    columnField.value = result.columns;
+    rowField.value = result.rows;
+    if (replacing) {
+      isSample = demo;
+      wasScaled = originalSize.width !== source.width || originalSize.height !== source.height;
+      byId('filename').textContent = name;
+      byId('dimensions').textContent = source.width + ' × ' + source.height + ' px';
+      const mini = byId('mini');
+      mini.width = 78;
+      mini.height = 66;
+      mini.getContext('2d').drawImage(source, 0, 0, 78, 66);
+      byId('source-info').hidden = false;
+    }
+    completed = true;
+    render();
+  } catch (error) {
+    if (!completed) source = previousSource;
+    console.error(error);
+    announce('画像を処理できませんでした。別の画像か、小さめの画像をお試しください。', true);
+  } finally {
+    busy = false;
+    if (completed) refreshStatus();
+    else updateButtons();
+  }
+}
+
+async function loadFile(file) {
+  if (!file || busy || exporting) return;
+  busy = true;
+  updateButtons();
+  announce('画像を読み込み中…');
+  let url;
+  try {
+    url = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+    const width = img.naturalWidth;
+    const height = img.naturalHeight;
+    if (width < 8 || height < 5) throw new Error('Image too small');
+    const ratio = Math.min(1, 4096 / Math.max(width, height), Math.sqrt(6000000 / (width * height)));
+    const input = canvas(Math.max(1, Math.round(width * ratio)), Math.max(1, Math.round(height * ratio)));
+    input.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, input.width, input.height);
+    await processImage(input, file.name, { width, height });
+  } catch (error) {
+    console.error(error);
+    announce('画像を読み込めませんでした。PNG、JPEG、WebPなどの画像を選んでください。', true);
+    busy = false;
+    updateButtons();
+  } finally {
+    if (url && url.startsWith("blob:")) URL.revokeObjectURL(url);
+  }
+}
+
+function loadSample() {
+  const input = sampleSheet();
+  return processImage(input, 'サンプル（ねこのスタンプ）', input, true);
+}
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  loadFile(file).finally(() => { fileInput.value = ""; });
+});
+const drop = byId('drop');
+drop.addEventListener('dragover', event => {
+  event.preventDefault();
+  if (!busy && !exporting) drop.classList.add('dragover');
+});
+drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+drop.addEventListener('drop', event => {
+  event.preventDefault();
+  drop.classList.remove('dragover');
+  loadFile(event.dataTransfer.files[0]);
+});
+sample.addEventListener('click', loadSample);
+recut.addEventListener('click', () => processImage());
+
+function bindRange(field, output, unit) {
+  field.addEventListener('input', () => { output.value = field.value + unit; });
+  field.addEventListener('change', async () => {
+    if (!source || busy || exporting) return;
+    busy = true;
+    updateButtons();
+    announce('透過設定を反映中…');
+    try {
+      await frame();
+      for (const item of items) updateItem(item);
+      render();
+    } finally {
+      busy = false;
+      refreshStatus('透過設定を反映しました。');
+    }
+  });
+}
+bindRange(thresholdField, byId('threshold-value'), '');
+bindRange(outlineField, byId('outline-value'), ' px');
+
+const tabs = [byId('sticker-tab'), byId('cover-tab')];
+function activateTab(tab) {
+  for (const button of tabs) {
+    const active = tab === button;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    byId(button.getAttribute('aria-controls')).hidden = !active;
+  }
+  if (tab === tabs[1]) renderCovers();
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => activateTab(tab));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = tabs[event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index];
+    activateTab(next);
+    next.focus();
+  });
+});
+
+byId('help').addEventListener('click', () => byId('guide').showModal());
+for (const close of document.querySelectorAll('dialog .close')) {
+  close.addEventListener('click', () => close.closest('dialog').close());
+}
+
+function openEditor(item) {
+  editing = item;
+  draft = { ...item.rect };
+  const index = items.indexOf(item);
+  byId('edit-title').textContent = 'スタンプ ' + number(index) + ' を編集';
+  byId('prior').disabled = index === 0;
+  byId('later').disabled = index === items.length - 1;
+  const padX = Math.max(4, Math.round(draft.w * .46));
+  const padY = Math.max(4, Math.round(draft.h * .46));
+  const x = Math.max(0, draft.x - padX);
+  const y = Math.max(0, draft.y - padY);
+  const w = Math.min(source.width, draft.x + draft.w + padX) - x;
+  const h = Math.min(source.height, draft.y + draft.h + padY) - y;
+  cropCanvas.width = Math.max(1, Math.round(w * Math.min(520 / w, 340 / h)));
+  cropCanvas.height = Math.max(1, Math.round(h * Math.min(520 / w, 340 / h)));
+  viewport = { x, y, w, h, sx: cropCanvas.width / w, sy: cropCanvas.height / h };
+  byId('edit-image').src = item.preview;
+  drawCrop();
+  editor.showModal();
+}
+
+function drawCrop() {
+  const ctx = cropCanvas.getContext('2d');
+  const { x, y, w, h, sx, sy } = viewport;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
+  ctx.drawImage(source, x, y, w, h, 0, 0, cropCanvas.width, cropCanvas.height);
+  const left = (draft.x - x) * sx;
+  const top = (draft.y - y) * sy;
+  const right = left + draft.w * sx;
+  const bottom = top + draft.h * sy;
+  ctx.fillStyle = '#20351a38';
+  ctx.fillRect(0, 0, cropCanvas.width, top);
+  ctx.fillRect(0, bottom, cropCanvas.width, Math.max(0, cropCanvas.height - bottom));
+  if (left > 0) ctx.fillRect(0, top, left, bottom - top);
+  if (right < cropCanvas.width) ctx.fillRect(right, top, cropCanvas.width - right, bottom - top);
+  ctx.strokeStyle = '#578347';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(left, top, right - left, bottom - top);
+  ctx.fillStyle = '#578347';
+  for (const px of [left, right]) {
+    for (const py of [top, bottom]) ctx.fillRect(px - 5, py - 5, 10, 10);
+  }
+  for (const field of cropFields) field.value = draft[field.dataset.key];
+}
+
+function previewCrop() {
+  cancelAnimationFrame(cropPreviewFrame);
+  cropPreviewFrame = requestAnimationFrame(() => {
+    if (editor.open) byId('edit-image').src = convert(draft).image.toDataURL();
+  });
+}
+
+function cropPoint(event) {
+  const bounds = cropCanvas.getBoundingClientRect();
+  return {
+    x: viewport.x + (event.clientX - bounds.left) / bounds.width * viewport.w,
+    y: viewport.y + (event.clientY - bounds.top) / bounds.height * viewport.h,
+    marginX: 18 / bounds.width * viewport.w,
+    marginY: 18 / bounds.height * viewport.h
+  };
+}
+cropCanvas.addEventListener('pointerdown', event => {
+  if (drag) return;
+  const point = cropPoint(event);
+  const { x, y, w, h } = draft;
+  const edgeX = Math.min(point.marginX, w / 3);
+  const edgeY = Math.min(point.marginY, h / 3);
+  const left = Math.abs(point.x - x) <= edgeX;
+  const right = Math.abs(point.x - x - w) <= edgeX;
+  const top = Math.abs(point.y - y) <= edgeY;
+  const bottom = Math.abs(point.y - y - h) <= edgeY;
+  const corner = (left || right) && (top || bottom);
+  const inside = point.x >= x && point.x <= x + w && point.y >= y && point.y <= y + h;
+  if (!corner && !inside) return;
+  drag = { point, original: { ...draft }, modeX: corner ? (left ? -1 : 1) : 0,
+    modeY: corner ? (top ? -1 : 1) : 0, id: event.pointerId };
+  cropCanvas.setPointerCapture(event.pointerId);
+});
+cropCanvas.addEventListener('pointermove', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const point = cropPoint(event);
+  const dx = Math.round(point.x - drag.point.x);
+  const dy = Math.round(point.y - drag.point.y);
+  const { x, y, w, h } = drag.original;
+  if (drag.modeX) {
+    const left = drag.modeX < 0 ? Math.max(0, Math.min(x + dx, x + w - 1)) : x;
+    const top = drag.modeY < 0 ? Math.max(0, Math.min(y + dy, y + h - 1)) : y;
+    const right = drag.modeX > 0 ? Math.min(source.width, Math.max(x + 1, x + w + dx)) : x + w;
+    const bottom = drag.modeY > 0 ? Math.min(source.height, Math.max(y + 1, y + h + dy)) : y + h;
+    draft = { x: left, y: top, w: right - left, h: bottom - top };
+  } else {
+    draft = { x: Math.max(0, Math.min(source.width - w, x + dx)), y: Math.max(0, Math.min(source.height - h, y + dy)), w, h };
+  }
+  drawCrop();
+});
+cropCanvas.addEventListener('lostpointercapture', () => {
+  drag = null;
+  previewCrop();
+});
+for (const field of cropFields) {
+  field.addEventListener('change', () => {
+    draft = normalize({ ...draft, [field.dataset.key]: field.valueAsNumber || 0 }, source);
+    drawCrop();
+    previewCrop();
+  });
+}
+editor.addEventListener('close', () => {
+  drag = null;
+  cancelAnimationFrame(cropPreviewFrame);
+});
+function saveEdit(direction = 0) {
+  editing.rect = draft;
+  updateItem(editing);
+  if (direction) {
+    const index = items.indexOf(editing);
+    [items[index], items[index + direction]] = [items[index + direction], items[index]];
+  }
+  editor.close();
+  render();
+  grid.children[items.indexOf(editing)]?.focus({ preventScroll: true });
+  refreshStatus(direction ? 'スタンプの順番を変更しました。' : '切り取り範囲を更新しました。');
+}
+byId('apply').addEventListener('click', () => saveEdit());
+byId('prior').addEventListener('click', () => saveEdit(-1));
+byId('later').addEventListener('click', () => saveEdit(1));
+
+function pngBytes(url) {
+  const binary = atob(url.slice(url.indexOf(',') + 1));
+  return Uint8Array.from(binary, character => character.charCodeAt(0));
+}
+zipButton.addEventListener('click', async () => {
+  exporting = true;
+  updateButtons();
+  announce('ZIPを作成中…');
+  try {
+    await frame();
+    const files = items.map((item, index) => ({ name: number(index) + '.png', bytes: pngBytes(item.preview) }));
+    for (const spec of coverSpecs) {
+      const selected = coverItems[spec.key] || items[0];
+      const image = convert(selected.rect, spec).image;
+      files.push({ name: spec.key + '.png', bytes: pngBytes(image.toDataURL('image/png')) });
+    }
+    const url = URL.createObjectURL(makeZip(files));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'nao-studio-line-stickers.zip';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    refreshStatus('ZIPのダウンロードを開始しました。');
+  } catch (error) {
+    console.error(error);
+    announce('ZIPを作成できませんでした。もう一度お試しください。', true);
+  } finally {
+    exporting = false;
+    updateButtons();
+  }
+});
+
+updateButtons();
+announce("画像を選択するか、サンプル画像で試してください。");
+
+})();
+</script>
+</body>
+</html>
